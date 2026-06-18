@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Charming Boutique{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @layer utilities {
+            .bg-cream-soft { background-color: #fff2eb; }
+            .text-boutique { color: #5b3a46; }
+            .border-cream { border-color: rgba(242, 197, 196, 0.85); }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-cream-soft text-boutique min-h-screen">
+    <div id="toast-container" class="fixed inset-x-0 top-4 z-50 flex justify-center px-4"></div>
+    <header class="border-b border-pink-100 bg-cream-soft">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+            <a href="{% url 'product_list' %}" class="text-xl font-semibold tracking-[0.08em] text-[#5b3a46]">Charming Boutique</a>
+            <nav class="flex flex-wrap items-center gap-6 text-sm font-medium">
+                <a href="{% url 'product_list' %}" class="text-gray-700 transition hover:text-pink-400">Home</a>
+                <a href="{% url 'cart_detail' %}" class="text-gray-700 transition hover:text-pink-400">Cart</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast-item mb-4 w-full max-w-xl rounded-[28px] border border-pink-200 bg-white/95 p-4 shadow-lg backdrop-blur-md text-left animate-slide-down" role="status">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p class="font-semibold text-[#5b3a46]">{{ message.tags|capfirst }}</p>
+                            <p class="mt-1 text-sm text-[#6d4c52]">{{ message }}</p>
+                        </div>
+                        <button type="button" class="toast-close text-[#b94f5d] hover:text-red-600" aria-label="Dismiss">×</button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-item mb-4 w-full max-w-xl rounded-[28px] border border-pink-200 bg-white/95 p-4 shadow-lg backdrop-blur-md text-left';
+            toast.innerHTML = `
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="font-semibold text-[#5b3a46]">Success</p>
+                        <p class="mt-1 text-sm text-[#6d4c52]">${message}</p>
+                    </div>
+                    <button type="button" class="toast-close text-[#b94f5d] hover:text-red-600" aria-label="Dismiss">×</button>
+                </div>
+            `;
+            container.appendChild(toast);
+
+            toast.querySelector('.toast-close').addEventListener('click', () => {
+                toast.remove();
+            });
+
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        document.addEventListener('click', (event) => {
+            if (event.target.matches('.toast-close')) {
+                event.target.closest('.toast-item')?.remove();
+            }
+        });
+    </script>
+</body>
+</html>

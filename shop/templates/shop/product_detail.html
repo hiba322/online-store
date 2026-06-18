@@ -1,0 +1,149 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ product.name }} | Charming Boutique{% endblock %}
+
+{% block extra_head %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #fff4ef;
+            --blush: #f9d8d7;
+            --rose: #f5bec1;
+            --text: #5a3d45;
+            --card: #fff7f6;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at top, #fff1eb 0%, #f8e2dd 45%, #fdf6f4 100%);
+            color: var(--text);
+        }
+        .page-wrapper {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 28px 20px 40px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid rgba(246, 206, 210, 0.75);
+            border-radius: 36px;
+            padding: 30px;
+            box-shadow: 0 20px 36px rgba(209, 154, 160, 0.14);
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #8e5a63;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+        .back-link:hover {
+            color: #7c4a56;
+        }
+        .product-detail {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+        }
+        .product-detail h1 {
+            margin-top: 0;
+            font-size: clamp(2.2rem, 3vw, 3rem);
+        }
+        .product-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .product-price {
+            background: #fce5e4;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-weight: 700;
+            color: #b94f5d;
+        }
+        .product-stock {
+            background: #fff2f3;
+            padding: 10px 16px;
+            border-radius: 999px;
+            color: #8f5e6a;
+            font-weight: 500;
+        }
+        .description {
+            line-height: 1.8;
+            color: #6d4c52;
+            margin-bottom: 22px;
+        }
+        .button-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 22px;
+            background: #f3b9c4;
+            color: #5b3a46;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px rgba(211, 153, 160, 0.18);
+        }
+        .product-image {
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid rgba(248, 197, 199, 0.8);
+            background: #fff5f5;
+        }
+        .product-image img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        @media (min-width: 760px) {
+            .product-detail {
+                grid-template-columns: 1fr 360px;
+                align-items: start;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-wrapper">
+        <a class="back-link" href="{% url 'product_list' %}">← Back to products</a>
+        <div class="card">
+            <div class="product-detail">
+                <div>
+                    <h1>{{ product.name }}</h1>
+                    <div class="product-meta">
+                        <span class="product-price">${{ product.price }}</span>
+                        <span class="product-stock">Stock: {{ product.stock }}</span>
+                    </div>
+                    <p class="description">{{ product.description }}</p>
+                    <a href="{% url 'cart_add' product.pk %}" class="button-primary">Add to Cart</a>
+                </div>
+                {% if product.image_url %}
+                    <div class="product-image">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                    </div>
+                {% else %}
+                    <div class="product-image" style="padding: 48px; text-align: center; color: #b78a94; font-size: 1rem;">
+                        Soft product image space
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,378 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Charming Boutique{% endblock %}
+
+{% block extra_head %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #fff2eb;
+            --pink: #f7d3d0;
+            --rose: #f3b9c4;
+            --peach: #f9e6df;
+            --text: #5b3a46;
+            --card: #fff7f5;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Quicksand', sans-serif;
+            color: var(--text);
+            background: radial-gradient(circle at top left, #ffe8df 0%, #fdeceb 35%, #faf0f3 100%);
+        }
+        .page-wrapper {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+        }
+        header {
+            background: linear-gradient(135deg, rgba(255, 244, 238, 0.95), rgba(255, 213, 211, 0.95));
+            border: 1px solid rgba(255, 210, 210, 0.8);
+            border-radius: 32px;
+            padding: 30px 28px;
+            box-shadow: 0 18px 40px rgba(204, 138, 143, 0.16);
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        header h1 {
+            margin: 0 0 10px;
+            font-size: clamp(2.4rem, 3vw, 3.4rem);
+            letter-spacing: 0.08em;
+        }
+        header p {
+            margin: 0;
+            color: #7d5660;
+            font-size: 1.05rem;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 24px;
+        }
+        @media (min-width: 640px) {
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (min-width: 1024px) {
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        .product-card {
+            background: var(--card);
+            border: 1px solid rgba(242, 197, 196, 0.65);
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: 0 16px 32px rgba(212, 157, 162, 0.14);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 24px 40px rgba(212, 157, 162, 0.24);
+        }
+        .product-card h2 {
+            margin: 0 0 12px;
+            font-size: 1.35rem;
+        }
+        .product-card a {
+            color: var(--text);
+            text-decoration: none;
+        }
+        .product-card p {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+        .product-card .price {
+            display: inline-block;
+            margin: 0 0 10px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #b74a5f;
+        }
+        .product-card .stock {
+            display: inline-block;
+            background: #fff0f0;
+            color: #955b65;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.95rem;
+        }
+        .product-card .add-cart-btn {
+            display: inline-block;
+            margin-top: 12px;
+            background: #f3b9c4;
+            color: #5b3a46;
+            padding: 10px 16px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .product-card .add-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(211, 153, 160, 0.18);
+        }
+        .quick-view-btn {
+            display: inline-block;
+            margin-top: 12px;
+            margin-right: 10px;
+            background: #fff;
+            color: #5b3a46;
+            border: 1px solid rgba(243, 185, 196, 0.8);
+            padding: 10px 16px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .quick-view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(211, 153, 160, 0.18);
+            background: #fff4f2;
+        }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 10, 10, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 50;
+        }
+        .modal-hidden {
+            display: none;
+        }
+        .quick-view-modal {
+            width: 100%;
+            max-width: 680px;
+            background: white;
+            border-radius: 34px;
+            box-shadow: 0 28px 80px rgba(204, 138, 143, 0.18);
+            overflow: hidden;
+        }
+        .quick-view-header,
+        .quick-view-footer {
+            padding: 24px;
+        }
+        .quick-view-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(242, 197, 196, 0.7);
+        }
+        .quick-view-title {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: 0.02em;
+        }
+        .quick-view-body {
+            padding: 24px;
+        }
+        .quick-view-body img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 24px;
+            margin-bottom: 18px;
+        }
+        .quick-view-description {
+            margin-bottom: 20px;
+            line-height: 1.8;
+            color: #6d4c52;
+        }
+        .quick-view-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 0 24px 24px;
+        }
+        .quick-view-close {
+            background: transparent;
+            border: none;
+            color: #955b65;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        .quick-view-add {
+            background: #f3b9c4;
+            color: #5b3a46;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .quick-view-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(211, 153, 160, 0.18);
+        }
+        .quick-view-message {
+            color: #5b3a46;
+            font-size: 0.95rem;
+            margin-top: 12px;
+        }
+        .empty-state {
+            background: rgba(255, 250, 250, 0.9);
+            border: 1px dashed rgba(237, 193, 193, 0.9);
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+            color: #8d606b;
+        }
+        .header-cart {
+            position: absolute;
+            top: 28px;
+            right: 28px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f3b9c4;
+            color: #5b3a46;
+            padding: 10px 16px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .header-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px rgba(211, 153, 160, 0.2);
+        }
+        header {
+            position: relative;
+        }
+    </style>
+{% endblock %}
+{% block content %}
+    <div class="page-wrapper">
+        <header>
+            <h1>Charming Boutique</h1>
+            <p>Soft pastel finds for your cozy little shop.</p>
+        </header>
+
+        {% if products %}
+            <div class="product-grid">
+                {% for product in products %}
+                    <div class="product-card transition-all duration-300 hover:shadow-xl hover:border-pink-200 hover:scale-105 border border-transparent">
+                        {% if product.image_url %}
+                            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-48 object-cover rounded-[18px] mb-4" style="width:100%;height:12rem;object-fit:cover;border-radius:18px;margin-bottom:1rem;">
+                        {% else %}
+                            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'><rect width='100%25' height='100%25' fill='%23fdeceb'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%235b3a46' font-family='Quicksand, sans-serif' font-size='20'>No%20image</text></svg>" alt="No image" class="w-full h-48 object-cover rounded-[18px] mb-4" style="width:100%;height:12rem;object-fit:cover;border-radius:18px;margin-bottom:1rem;">
+                        {% endif %}
+                        <h2><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></h2>
+                        <p class="price">${{ product.price }}</p>
+                        <p class="stock">Stock: {{ product.stock }}</p>
+                        <p>{{ product.description|truncatechars:110 }}</p>
+                        <button type="button" class="quick-view-btn" data-product-id="{{ product.pk }}" data-product-name="{{ product.name|escape }}" data-product-description="{{ product.description|escape }}" data-product-price="{{ product.price }}" data-product-image-url="{{ product.image_url|default_if_none:'' }}" data-product-add-url="{% url 'cart_add' product.pk %}">Quick View</button>
+                        <a href="{% url 'cart_add' product.pk %}" class="add-cart-btn">🛒 Add to Cart</a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No products are available yet. Add some cute items in the admin dashboard to see them here.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div id="quick-view-overlay" class="modal-overlay modal-hidden" aria-hidden="true">
+        <div class="quick-view-modal">
+            <div class="quick-view-header">
+                <div>
+                    <h2 class="quick-view-title" id="quick-view-title"></h2>
+                    <p class="text-sm text-[#7d5660] mt-1" id="quick-view-price"></p>
+                </div>
+                <button type="button" class="quick-view-close" id="quick-view-close">✕</button>
+            </div>
+            <div class="quick-view-body">
+                <img id="quick-view-image" src="" alt="Quick view image">
+                <p class="quick-view-description" id="quick-view-description"></p>
+            </div>
+            <div class="quick-view-actions">
+                <button type="button" class="quick-view-add" id="quick-view-add">Add to Cart</button>
+            </div>
+            <p class="quick-view-message" id="quick-view-message"></p>
+        </div>
+    </div>
+
+    <script>
+        const quickViewOverlay = document.getElementById('quick-view-overlay');
+        const quickViewTitle = document.getElementById('quick-view-title');
+        const quickViewPrice = document.getElementById('quick-view-price');
+        const quickViewDescription = document.getElementById('quick-view-description');
+        const quickViewImage = document.getElementById('quick-view-image');
+        const quickViewClose = document.getElementById('quick-view-close');
+        const quickViewAdd = document.getElementById('quick-view-add');
+        const quickViewMessage = document.getElementById('quick-view-message');
+
+        let quickViewAddUrl = null;
+
+        document.querySelectorAll('.quick-view-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                quickViewTitle.textContent = button.dataset.productName;
+                quickViewPrice.textContent = `$${button.dataset.productPrice}`;
+                quickViewDescription.textContent = button.dataset.productDescription;
+
+                if (button.dataset.productImageUrl) {
+                    quickViewImage.src = button.dataset.productImageUrl;
+                    quickViewImage.alt = button.dataset.productName;
+                    quickViewImage.style.display = 'block';
+                } else {
+                    quickViewImage.style.display = 'none';
+                }
+
+                quickViewAddUrl = button.dataset.productAddUrl;
+                quickViewMessage.textContent = '';
+                quickViewOverlay.classList.remove('modal-hidden');
+                quickViewOverlay.setAttribute('aria-hidden', 'false');
+            });
+        });
+
+        quickViewClose.addEventListener('click', () => {
+            quickViewOverlay.classList.add('modal-hidden');
+            quickViewOverlay.setAttribute('aria-hidden', 'true');
+        });
+
+        quickViewOverlay.addEventListener('click', (event) => {
+            if (event.target === quickViewOverlay) {
+                quickViewOverlay.classList.add('modal-hidden');
+                quickViewOverlay.setAttribute('aria-hidden', 'true');
+            }
+        });
+
+        quickViewAdd.addEventListener('click', () => {
+            if (!quickViewAddUrl) return;
+
+            fetch(quickViewAddUrl, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.message) {
+                    quickViewMessage.textContent = 'Added to cart!';
+                    showToast(data.message);
+                } else {
+                    quickViewMessage.textContent = 'Unable to add item. Try again.';
+                }
+            })
+            .catch(() => {
+                quickViewMessage.textContent = 'Unable to add item. Try again.';
+            });
+        });
+    </script>
+{% endblock %}
